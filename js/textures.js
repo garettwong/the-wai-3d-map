@@ -1,42 +1,189 @@
 import * as THREE from 'three';
 
 /**
- * Procedural architectural PBR & signage canvas textures matching
- * The Wai (圍方) real interior materials: glossy veined marble walkways,
- * tri-stripe curved balcony fascia, underwater cyan LED atrium cylinders,
- * suspended central LED billboard, oak-slat atrium canopy, and backlit shop headers.
+ * Museum-grade procedural ArchViz PBR textures for The Wai (圍方):
+ * polished veined marble walkways, skylight grid floor reflection,
+ * sunlit sky-blue atrium glass dome, champagne fluted travertine stone,
+ * coffered spotlight ceiling, layered curved balcony fascia, and overhead signage.
  */
 
-export function createMarbleFloorTexture() {
+export function createLuxuryMarbleFloorTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 1024;
+  const ctx = c.getContext('2d');
+
+  // Luminous cream-pearl marble base
+  ctx.fillStyle = '#ece6db';
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // Organic subtle warm-grey marble veining
+  for (let i = 0; i < 34; i++) {
+    ctx.strokeStyle = i % 2 === 0 ? 'rgba(178, 168, 152, 0.24)' : 'rgba(255, 252, 246, 0.42)';
+    ctx.lineWidth = 1.4 + (i % 4) * 1.1;
+    ctx.beginPath();
+    let x = (i * 137) % 1024;
+    let y = (i * 211) % 1024;
+    ctx.moveTo(x, y);
+    for (let s = 0; s < 6; s++) {
+      x += 65 + ((i * 47 + s * 29) % 85);
+      y += -35 + ((i * 53 + s * 37) % 70);
+      ctx.quadraticCurveTo(x - 30, y + 18, x, y);
+    }
+    ctx.stroke();
+  }
+
+  // Subtle tile-by-tile tonal variation & crisp architectural grout lines (256px slabs)
+  for (let gx = 0; gx < 1024; gx += 256) {
+    for (let gy = 0; gy < 1024; gy += 256) {
+      const shade = ((gx * 3 + gy * 7) % 5) * 0.012;
+      ctx.fillStyle = `rgba(255, 252, 245, ${shade})`;
+      ctx.fillRect(gx + 2, gy + 2, 252, 252);
+    }
+  }
+
+  ctx.strokeStyle = 'rgba(165, 155, 140, 0.38)';
+  ctx.lineWidth = 2;
+  for (let p = 0; p <= 1024; p += 256) {
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, 1024);
+    ctx.moveTo(0, p);
+    ctx.lineTo(1024, p);
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(14, 14);
+  return tex;
+}
+
+export function createSkylightReflectionTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 1024;
+  const ctx = c.getContext('2d');
+
+  ctx.clearRect(0, 0, 1024, 1024);
+
+  // Soft sunlit sky-blue elliptical reflection matching overhead skylight dome
+  const rg = ctx.createRadialGradient(512, 512, 40, 512, 512, 470);
+  rg.addColorStop(0, 'rgba(225, 244, 255, 0.62)');
+  rg.addColorStop(0.58, 'rgba(190, 224, 246, 0.42)');
+  rg.addColorStop(1, 'rgba(190, 224, 246, 0)');
+  ctx.fillStyle = rg;
+  ctx.beginPath();
+  ctx.arc(512, 512, 470, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Crisp skylight mullion reflection lines clipped to soft oval
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(512, 512, 420, 360, 0, 0, Math.PI * 2);
+  ctx.clip();
+
+  ctx.strokeStyle = 'rgba(110, 125, 140, 0.28)';
+  ctx.lineWidth = 14;
+  for (let p = 120; p <= 904; p += 112) {
+    ctx.beginPath();
+    ctx.moveTo(p, 100);
+    ctx.lineTo(p, 924);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(100, p);
+    ctx.lineTo(924, p);
+    ctx.stroke();
+  }
+
+  // Circular inner architectural atrium ring reflection
+  ctx.strokeStyle = 'rgba(95, 105, 118, 0.24)';
+  ctx.lineWidth = 18;
+  ctx.beginPath();
+  ctx.ellipse(512, 512, 260, 210, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export function createAtriumSkylightTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 1024;
+  const ctx = c.getContext('2d');
+
+  // Bright Hong Kong daytime sky gradient behind glass skylight panes
+  const grad = ctx.createLinearGradient(0, 0, 1024, 1024);
+  grad.addColorStop(0, '#bfe3f7');
+  grad.addColorStop(0.5, '#d8effb');
+  grad.addColorStop(1, '#a9d6f0');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // Crisp sunlit architectural skylight mullions
+  ctx.fillStyle = '#f6f3ec';
+  for (let p = 0; p < 1024; p += 128) {
+    ctx.fillRect(p - 7, 0, 14, 1024);
+    ctx.fillRect(0, p - 7, 1024, 14);
+  }
+  ctx.fillStyle = 'rgba(255, 240, 212, 0.45)';
+  for (let p = 0; p < 1024; p += 128) {
+    ctx.fillRect(p - 2, 0, 4, 1024);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+export function createFlutedStoneTexture() {
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 512;
   const ctx = c.getContext('2d');
 
-  // Warm cream/ivory polished stone base
-  ctx.fillStyle = '#f3efe7';
+  ctx.fillStyle = '#dfd5c3';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle organic marble veining
-  ctx.strokeStyle = 'rgba(196, 187, 172, 0.28)';
-  for (let i = 0; i < 18; i++) {
-    ctx.lineWidth = 1.2 + (i % 3) * 0.9;
-    ctx.beginPath();
-    let x = (i * 73) % 512;
-    let y = (i * 119) % 512;
-    ctx.moveTo(x, y);
-    for (let s = 0; s < 5; s++) {
-      x += 45 + ((i * 29 + s * 17) % 55);
-      y += -22 + ((i * 41 + s * 31) % 44);
-      ctx.quadraticCurveTo(x - 20, y + 12, x, y);
-    }
-    ctx.stroke();
+  // Vertical luxury fluted travertine/oak architectural ribs
+  for (let x = 0; x < 512; x += 16) {
+    const g = ctx.createLinearGradient(x, 0, x + 16, 0);
+    g.addColorStop(0, '#cfc2ae');
+    g.addColorStop(0.35, '#ebe3d5');
+    g.addColorStop(0.75, '#ddd2bf');
+    g.addColorStop(1, '#bfb29c');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, 0, 16, 512);
   }
 
-  // Crisp architectural stone tile seams (4x4 grid = 128px tiles)
-  ctx.strokeStyle = 'rgba(176, 168, 155, 0.42)';
-  ctx.lineWidth = 1.5;
-  for (let p = 0; p < 512; p += 128) {
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 1);
+  return tex;
+}
+
+export function createCofferedCeilingTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#ebe7df';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Acoustic ceiling panel grid
+  ctx.strokeStyle = 'rgba(190, 184, 174, 0.45)';
+  ctx.lineWidth = 2;
+  for (let p = 0; p <= 512; p += 128) {
     ctx.beginPath();
     ctx.moveTo(p, 0);
     ctx.lineTo(p, 512);
@@ -45,11 +192,25 @@ export function createMarbleFloorTexture() {
     ctx.stroke();
   }
 
+  // Warm glowing recessed downlights
+  for (let x = 64; x < 512; x += 128) {
+    for (let y = 64; y < 512; y += 128) {
+      const rg = ctx.createRadialGradient(x, y, 2, x, y, 14);
+      rg.addColorStop(0, '#ffffff');
+      rg.addColorStop(0.45, '#fff3d6');
+      rg.addColorStop(1, 'rgba(255, 240, 210, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(x, y, 14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(22, 14);
+  tex.repeat.set(10, 10);
   return tex;
 }
 
@@ -59,22 +220,51 @@ export function createBalconyFasciaTexture() {
   c.height = 128;
   const ctx = c.getContext('2d');
 
-  ctx.fillStyle = '#f5f2eb';
+  ctx.fillStyle = '#f2ede4';
   ctx.fillRect(0, 0, 256, 128);
 
-  // Signature 3 dark charcoal recessed reveal bands seen on The Wai atrium balconies
-  ctx.fillStyle = '#383d42';
-  ctx.fillRect(0, 24, 256, 7);
-  ctx.fillRect(0, 56, 256, 7);
-  ctx.fillRect(0, 88, 256, 7);
-
-  ctx.fillStyle = 'rgba(0,0,0,0.08)';
-  ctx.fillRect(0, 118, 256, 10);
+  // Recessed warm LED cove strip + crisp bronze shadow reveal lines
+  ctx.fillStyle = '#332e2a';
+  ctx.fillRect(0, 20, 256, 5);
+  ctx.fillStyle = '#ffe5b8';
+  ctx.fillRect(0, 25, 256, 6);
+  ctx.fillStyle = '#332e2a';
+  ctx.fillRect(0, 68, 256, 5);
+  ctx.fillRect(0, 112, 256, 6);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
+  return tex;
+}
+
+export function createOverheadSignTexture(enText, tcText, accentHex = '#e6c88c') {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#1d1f23';
+  ctx.fillRect(0, 0, 512, 128);
+  ctx.fillStyle = accentHex;
+  ctx.fillRect(0, 0, 12, 128);
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(2, 2, 508, 124);
+
+  ctx.fillStyle = '#f7f4ed';
+  ctx.font = '700 32px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(enText, 30, 44);
+
+  ctx.fillStyle = accentHex;
+  ctx.font = '600 24px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
+  ctx.fillText(tcText, 30, 88);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
@@ -85,20 +275,19 @@ export function createDigitalPillarTexture() {
   const ctx = c.getContext('2d');
 
   const grad = ctx.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0, '#094ea8');
-  grad.addColorStop(0.35, '#0b78d1');
-  grad.addColorStop(0.7, '#08a4c9');
-  grad.addColorStop(1, '#07408f');
+  grad.addColorStop(0, '#0a4a9e');
+  grad.addColorStop(0.4, '#0c78cc');
+  grad.addColorStop(0.75, '#089ec4');
+  grad.addColorStop(1, '#083b84');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 256, 512);
 
-  // Luminous underwater/coral light bokeh circles matching The Wai's real LED columns
-  for (let i = 0; i < 48; i++) {
+  for (let i = 0; i < 42; i++) {
     const x = (i * 53 + 19) % 256;
     const y = (i * 89 + 31) % 512;
     const r = 10 + (i % 5) * 8;
     const rg = ctx.createRadialGradient(x, y, 1, x, y, r);
-    rg.addColorStop(0, i % 3 === 0 ? 'rgba(135, 245, 255, 0.72)' : 'rgba(64, 196, 255, 0.55)');
+    rg.addColorStop(0, i % 3 === 0 ? 'rgba(135, 245, 255, 0.7)' : 'rgba(64, 196, 255, 0.5)');
     rg.addColorStop(1, 'rgba(10, 90, 200, 0)');
     ctx.fillStyle = rg;
     ctx.beginPath();
@@ -119,18 +308,12 @@ export function createHangingScreenTexture() {
   c.height = 256;
   const ctx = c.getContext('2d');
 
-  // Crisp bright white/ice-cyan architectural LED billboard
-  const grad = ctx.createLinearGradient(0, 0, 512, 256);
-  grad.addColorStop(0, '#ffffff');
-  grad.addColorStop(1, '#eef7f9');
-  ctx.fillStyle = grad;
+  ctx.fillStyle = '#fcfaf5';
   ctx.fillRect(0, 0, 512, 256);
-
   ctx.strokeStyle = '#d3e4e8';
   ctx.lineWidth = 8;
   ctx.strokeRect(4, 4, 504, 248);
 
-  // Orange & teal signature accent wordmark
   ctx.fillStyle = '#0b7a82';
   ctx.font = '700 54px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
   ctx.textAlign = 'center';
@@ -140,97 +323,6 @@ export function createHangingScreenTexture() {
   ctx.fillStyle = '#d96f32';
   ctx.font = '600 22px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
   ctx.fillText('MTR Malls  ·  Tai Wai Station', 256, 166);
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-export function createCeilingTexture() {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 512;
-  const ctx = c.getContext('2d');
-
-  ctx.fillStyle = '#f4f1ea';
-  ctx.fillRect(0, 0, 512, 512);
-
-  // Warm recessed LED cove lines & architectural downlights
-  ctx.fillStyle = 'rgba(255, 224, 178, 0.78)';
-  ctx.fillRect(0, 62, 512, 10);
-  ctx.fillRect(0, 318, 512, 10);
-
-  ctx.fillStyle = '#fff9ee';
-  for (let x = 64; x < 512; x += 128) {
-    for (let y = 140; y < 512; y += 220) {
-      ctx.beginPath();
-      ctx.arc(x, y, 10, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(16, 10);
-  return tex;
-}
-
-export function createShopHeaderTexture(title, unit) {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 96;
-  const ctx = c.getContext('2d');
-
-  // Dark bronze-charcoal architectural fascia header
-  ctx.fillStyle = '#1f252b';
-  ctx.fillRect(0, 0, 512, 96);
-
-  // Warm interior rim highlight
-  ctx.fillStyle = 'rgba(255, 220, 170, 0.25)';
-  ctx.fillRect(0, 88, 512, 8);
-
-  // Unit pill on right
-  ctx.fillStyle = '#0b7a82';
-  ctx.fillRect(402, 22, 92, 52);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(String(unit).slice(0, 7), 448, 49);
-
-  // Store name on left
-  ctx.fillStyle = '#f8f5ef';
-  ctx.font = '700 32px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  const cleanTitle = String(title).slice(0, 20);
-  ctx.fillText(cleanTitle, 20, 49);
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-export function createMtrPortalTexture(label) {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 112;
-  const ctx = c.getContext('2d');
-
-  ctx.fillStyle = '#8c1d40';
-  ctx.fillRect(0, 0, 512, 112);
-
-  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(6, 6, 500, 100);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '700 36px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(label, 256, 56);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;

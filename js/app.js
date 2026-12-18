@@ -1,114 +1,60 @@
-import { CATEGORY_COLORS, MallScene } from './mallBuilder.js';
-import { Wayfinder } from './wayfinding.js';
+import { ArchMallScene } from './archMall.js';
+import { ArchWayfinder } from './archWayfinding.js';
+import { MiniMap } from './minimap.js';
 
 const I18N = {
   en: {
-    subtitle: 'Tai Wai Station · L2-L5 3D Map',
-    searchPlaceholder: 'Search 167 shops, unit # or food...',
-    walkInside: 'Walk Inside',
-    walkForward: 'Walk Forward',
-    autoWalk: 'Auto-Walk Route',
-    exitWalk: '3D Map',
-    whereAmI: 'Where Am I?',
-    mallPhotos: 'Mall Photos',
-    allFloors: 'All 3D',
-    explode: 'Spread',
-    mode3d: '3D Model',
-    modeBlueprint: 'Blueprint',
-    catAll: 'All 167 Shops & Dining',
-    catDining: 'Dining & Cafes (40)',
-    catFashion: 'Fashion & Jewellery',
-    catBeauty: 'Beauty & Personal Care',
-    catSports: 'Sports & Outdoor',
-    catLifestyle: 'Lifestyle & Gifts',
-    catMarket: 'Supermarket & Groceries',
-    catEntertain: 'Cinema & Bookstores',
-    catTech: 'Electronics & Telecom',
-    catServices: 'Clinics, Banks & Services',
-    catFacilities: 'MTR Exits, Lifts & Toilets',
-    camIso: '3D Iso',
-    camTop: 'Top 2D',
-    camAtrium: 'Atrium',
-    currentLoc: 'You are at',
-    previewWalk: 'Preview 3D Walk',
+    locateMe: 'Locate me',
+    searchPlaceholder: 'Find a shop or exit',
+    walkHint: 'Drag to look around · Tap the floor to walk',
+    floorMap: 'Floor map',
+    autoWalk: 'Auto walk',
+    explore: 'Explore',
+    startAutoWalk: 'Walk Route Now',
     stepsBtn: 'Steps',
     liftOnly: 'Lift only',
     hoursLabel: 'Hours',
     phoneLabel: 'Phone',
-    notesLabel: 'Info',
-    navigateHere: 'Navigate Here',
-    setAsStart: 'I Am Here',
-    pinBanner: 'Tap anywhere on the floor corridor to set your location',
-    cancel: 'Cancel',
-    locatorTitle: 'Set Your Location in The Wai',
-    locatorDesc: 'Indoor GPS cannot separate mall floors, so pick an entrance or nearest shop to anchor your blue beacon.',
-    quickLandmarks: 'Quick Arrival Hubs',
-    nearShopHeading: 'Or Search a Shop Right Next to You',
-    nearShopPlaceholder: 'Type shop name or unit # (e.g. MUJI, 304)...',
-    tapMapBtn: 'Tap Map to Place Pin',
-    compassBtn: 'Enable Compass',
+    goHere: 'Navigate & Walk',
+    iAmHere: 'I Am Here',
+    officialBlueprintTitle: 'The Wai Official Floor Map (L2-L5)',
+    bpHint: 'Official MTR blueprint showing exact shop unit numbers, escalators, lifts & restrooms.',
+    locateTitle: 'Where Are You in The Wai?',
+    locateDesc: 'Pick your entrance or nearest shop to anchor your position inside the 3D mall.',
+    compassBtn: 'Enable Phone Compass',
     gpsBtn: 'Check GPS Proximity',
-    mallPhotosTitle: 'The Wai Interior & Exterior Reference',
-    mallPhotosDesc: 'Real photography of The Wai (圍方) at Tai Wai Station to help orient yourself by the timber skylight atrium and podium.',
-    captionAtrium: 'Central Atrium (L2-L5): Look up for the curved oak-slat skylight canopy above the main escalators.',
-    captionExterior: 'Che Kung Miu Road & Tai Wai MTR Concourse: Direct indoor link via Exit B (L2), Exit C (L2), and Exit H (L3).',
-    loadingText: 'Building The Wai 3D Mall Blueprints & 167 Shops...',
+    guideTitle: 'The Wai Real Mall Reference & Controls',
+    guideAtrium: 'Central Atrium (L2-L5): Curved oak-ring ceiling, blue LED digital columns & main escalators.',
+    guideExt: '18 Che Kung Miu Road: Connected to Tai Wai Station Exits B, C (L2) and Exit H (L3).',
+    loadingText: 'Entering The Wai 3D Mall & Loading 167 Shopfronts...',
   },
   tc: {
-    subtitle: '港鐵大圍站 · L2-L5 立體導航地圖',
-    searchPlaceholder: '搜尋 167 間商舖、舖號或餐廳...',
-    walkInside: '走入商場',
-    walkForward: '向前行',
-    autoWalk: '自動導航帶路',
-    exitWalk: '返回立體圖',
-    whereAmI: '我在哪裡？',
-    mallPhotos: '商場實景',
-    allFloors: '全層 3D',
-    explode: '展開樓層',
-    mode3d: '3D 立體',
-    modeBlueprint: '平面藍圖',
-    catAll: '全部 167 間商舖及食肆',
-    catDining: '餐飲美食 (40)',
-    catFashion: '時裝及珠寶配飾',
-    catBeauty: '美容及個人護理',
-    catSports: '運動及戶外用品',
-    catLifestyle: '生活百貨及禮品',
-    catMarket: '超級市場及雜貨',
-    catEntertain: '戲院及書店娛樂',
-    catTech: '電子電器及電訊',
-    catServices: '診所、銀行及服務',
-    catFacilities: '港鐵出口、升降機及洗手間',
-    camIso: '立體視角',
-    camTop: '平面俯視',
-    camAtrium: '中庭視角',
-    currentLoc: '目前位置',
-    previewWalk: '預覽 3D 路線',
+    locateMe: '定位位置',
+    searchPlaceholder: '搜尋 167 間商舖、舖號或出口',
+    walkHint: '拖曳環顧四周 · 輕觸大理石地面步行',
+    floorMap: '樓層平面圖',
+    autoWalk: '自動導航',
+    explore: '俯視探索',
+    startAutoWalk: '立即自動帶路',
     stepsBtn: '步行指示',
     liftOnly: '只用升降機',
     hoursLabel: '營業時間',
     phoneLabel: '電話',
-    notesLabel: '資訊',
-    navigateHere: '導航至此',
-    setAsStart: '設為起點',
-    pinBanner: '請在樓層走廊位置輕觸一下，設定你的目前位置',
-    cancel: '取消',
-    locatorTitle: '設定你在圍方的位置',
-    locatorDesc: '室內 GPS 無法分辨樓層，請選擇港鐵出口、附近商舖或直接在地圖點選位置。',
-    quickLandmarks: '常用入口及地標',
-    nearShopHeading: '或搜尋你身旁的商舖',
-    nearShopPlaceholder: '輸入商舖名稱或舖號 (如 MUJI、304)...',
-    tapMapBtn: '在地圖點選位置',
-    compassBtn: '啟用指南針方向',
+    goHere: '導航前往',
+    iAmHere: '我在這裡',
+    officialBlueprintTitle: '圍方官方樓層平面圖 (L2-L5)',
+    bpHint: '港鐵圍方官方藍圖，顯示所有商舖編號、扶手電梯、升降機及洗手間位置。',
+    locateTitle: '你在圍方的哪個位置？',
+    locateDesc: '選擇你身邊的港鐵出口或商舖，立即在 3D 商場內定位。',
+    compassBtn: '啟用手機指南針',
     gpsBtn: '檢查 GPS 距離',
-    mallPhotosTitle: '圍方商場實景參考',
-    mallPhotosDesc: '圍方商場中庭木質天幕及大圍站外圍實景，助你快速辨認方向。',
-    captionAtrium: '中庭 (L2-L5)：抬頭可見標誌性的弧形暖木條天幕，正下方為主扶手電梯。',
-    captionExterior: '車公廟路及大圍站大堂：經港鐵 B 出口 (L2)、C 出口 (L2) 或 H 出口 (L3) 直達商場。',
-    loadingText: '正在載入圍方 3D 樓層藍圖及 167 間商舖...',
+    guideTitle: '圍方實景參考及操作說明',
+    guideAtrium: '中庭廣場 (L2-L5)：標誌性弧形暖木天幕、藍色 LED 數碼柱及主扶手電梯。',
+    guideExt: '大圍車公廟路 18 號：連接港鐵大圍站 B、C 出口 (L2) 及 H 出口 (L3)。',
+    loadingText: '正在進入圍方 3D 實景商場及 167 間商舖...',
   },
 };
 
-const QUICK_HUB_IDS = ['exit-b', 'exit-c', 'exit-h', 'atrium-l2', 'supermarket-l4', 'cinema-l5'];
 const TAI_WAI_COORDS = { lat: 22.3728, lng: 114.1785 };
 
 function haversineMeters(lat1, lon1, lat2, lon2) {
@@ -123,605 +69,500 @@ function haversineMeters(lat1, lon1, lat2, lon2) {
 }
 
 async function init() {
-  const [geomRes, shopsRes, navRes] = await Promise.all([
-    fetch('data/mall_geometry.json').then((r) => r.json()),
+  const [layout, shopsDoc] = await Promise.all([
+    fetch('data/arch_layout.json').then((r) => r.json()),
     fetch('data/shops.json').then((r) => r.json()),
-    fetch('data/nav_graph.json').then((r) => r.json()),
   ]);
 
   let lang = 'en';
-  let selectedTarget = null; // { kind: 'shop'|'landmark', data }
-  let activeDestination = null;
-  let currentOrigin = null;
+  const shopById = new Map(shopsDoc.shops.map((s) => [s.id, s]));
+  const bayById = new Map(layout.bays.map((b) => [b.id, b]));
+  let selectedBay = null;
+  let activeDest = null;
 
-  const canvas = document.getElementById('scene-canvas');
-  const labelsLayer = document.getElementById('labels-layer');
+  const wayfinder = new ArchWayfinder(layout);
+  const minimap = new MiniMap(document.getElementById('minimap-canvas'), layout);
 
-  const wayfinder = new Wayfinder(navRes, shopsRes.shops);
+  const scene = new ArchMallScene(
+    document.getElementById('scene-canvas'),
+    layout,
+    shopsDoc,
+    wayfinder,
+    {
+      onSelectBay: (bay) => openShopSheet(bay),
+      onPoseChanged: (pose) => {
+        minimap.setPose(pose);
+        updateZoneSubtitle(pose);
+        syncFloorRail(pose.floor);
+      },
+      onFirstInteraction: () => {
+        document.getElementById('walk-hint').style.opacity = '0';
+      },
+    }
+  );
+  minimap.setPose(scene.walk);
 
-  const scene = new MallScene(canvas, labelsLayer, geomRes, shopsRes, wayfinder, {
-    onSelectShop: (shop) => openShopDetail(shop),
-    onSelectLandmark: (lm) => openLandmarkDetail(lm),
-    onPinDropped: (fl, wx, wz) => {
-      const snapped = wayfinder.snapToWalkable(fl, wx, wz);
-      setOrigin({
-        floor: fl,
-        wx: snapped.wx,
-        wz: snapped.wz,
-        navCell: snapped.navCell,
-        nameEn: `Pinned spot (${fl})`,
-        nameTc: `${fl} 自選位置`,
-      });
-      scene.setPinMode(false);
-      document.getElementById('pin-mode-banner').classList.add('hidden');
-    },
-  });
-
-  // Default origin: Tai Wai Station Exit B (L2)
-  const exitB = geomRes.landmarks.find((l) => l.id === 'exit-b') || geomRes.landmarks[0];
-  setOrigin({
-    floor: exitB.floor,
-    wx: exitB.wx,
-    wz: exitB.wz,
-    navCell: exitB.navCell,
-    nameEn: exitB.nameEn,
-    nameTc: exitB.nameTc,
-  });
-
-  // Hide loading overlay
   const loadingEl = document.getElementById('loading-overlay');
   loadingEl.style.opacity = '0';
   setTimeout(() => loadingEl.classList.add('hidden'), 280);
 
-  function setOrigin(origin) {
-    currentOrigin = origin;
-    scene.setUserLocation(origin);
-    document.getElementById('you-are-name').textContent = lang === 'tc' ? origin.nameTc : origin.nameEn;
-    if (activeDestination) computeAndShowRoute(activeDestination);
+  function updateZoneSubtitle(pose) {
+    let zone = lang === 'tc' ? '中庭廣場' : 'Central Atrium';
+    if (pose.x < -17) zone = lang === 'tc' ? '西翼長廊' : 'West Wing';
+    else if (pose.x > 17) zone = lang === 'tc' ? '東翼長廊' : 'East Wing';
+    else if (pose.z < -13) zone = lang === 'tc' ? '北翼大堂' : 'North Concourse';
+    else if (pose.z > 13) zone = lang === 'tc' ? '南翼花園廊' : 'South Gallery';
+    document.getElementById('zone-subtitle').textContent = `${pose.floor} · ${zone}`;
   }
 
-  function applyLanguage(newLang) {
+  function syncFloorRail(fl) {
+    document.querySelectorAll('#floor-rail .floor-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.floor === fl);
+    });
+  }
+
+  function applyLang(newLang) {
     lang = newLang;
-    scene.setLanguage(lang);
     const dict = I18N[lang];
     document.querySelectorAll('[data-i18n]').forEach((el) => {
-      const key = el.getAttribute('data-i18n');
-      if (dict[key]) el.textContent = dict[key];
+      const k = el.getAttribute('data-i18n');
+      if (dict[k]) el.textContent = dict[k];
     });
     document.getElementById('search-input').placeholder = dict.searchPlaceholder;
-    document.getElementById('locator-shop-search').placeholder = dict.nearShopPlaceholder;
-    if (currentOrigin) {
-      document.getElementById('you-are-name').textContent = lang === 'tc' ? currentOrigin.nameTc : currentOrigin.nameEn;
-    }
-    renderQuickHubs();
-    if (selectedTarget) {
-      if (selectedTarget.kind === 'shop') openShopDetail(selectedTarget.data, false);
-      else openLandmarkDetail(selectedTarget.data, false);
-    }
-    if (activeDestination) computeAndShowRoute(activeDestination);
+    document.getElementById('btn-lang').textContent = lang === 'en' ? '繁' : 'EN';
+    updateZoneSubtitle(scene.walk);
+    renderZoneMenu();
+    renderLocateHubs();
+    if (selectedBay) openShopSheet(selectedBay, false);
+    if (activeDest) computeAndShowRoute(activeDest);
   }
 
-  // Search Dropdown
+  document.getElementById('btn-lang').addEventListener('click', () => {
+    applyLang(lang === 'en' ? 'tc' : 'en');
+  });
+
+  // Zone Dropdown Menu
+  const zoneBtn = document.getElementById('btn-zone-menu');
+  const zoneDrop = document.getElementById('zone-dropdown');
+
+  function renderZoneMenu() {
+    zoneDrop.innerHTML = '';
+    for (const lm of layout.landmarks) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'drop-item';
+      b.innerHTML = `<span>${lang === 'tc' ? lm.nameTc : lm.nameEn}</span><span class="drop-unit">${lm.floor}</span>`;
+      b.addEventListener('click', () => {
+        zoneDrop.classList.add('hidden');
+        scene.teleportTo(lm.floor, lm.x, lm.z, lm.yaw);
+      });
+      zoneDrop.appendChild(b);
+    }
+  }
+  renderZoneMenu();
+
+  zoneBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    zoneDrop.classList.toggle('hidden');
+  });
+
+  // Search 167 Shops & Exits
   const searchInput = document.getElementById('search-input');
   const searchClear = document.getElementById('search-clear');
   const searchDrop = document.getElementById('search-dropdown');
 
-  function renderSearchDropdown(query) {
-    const q = query.trim().toLowerCase();
+  function renderSearch(qRaw) {
+    const q = qRaw.trim().toLowerCase();
     searchClear.classList.toggle('hidden', q.length === 0);
     if (!q) {
       searchDrop.classList.add('hidden');
       return;
     }
 
-    const matches = [];
-    for (const lm of geomRes.landmarks) {
+    const hits = [];
+    for (const lm of layout.landmarks) {
       if (`${lm.nameEn} ${lm.nameTc} ${lm.floor}`.toLowerCase().includes(q)) {
-        matches.push({ kind: 'landmark', data: lm, score: lm.kind === 'mtr' ? 2 : 1 });
+        hits.push({ kind: 'lm', data: lm, score: 2 });
       }
     }
-    for (const s of shopsRes.shops) {
+    for (const s of shopsDoc.shops) {
       const hay = `${s.nameEn} ${s.nameTc} ${s.unit} ${s.floor} ${s.categoriesEn.join(' ')} ${s.categoriesTc.join(' ')}`.toLowerCase();
       if (hay.includes(q)) {
-        const starts = s.nameEn.toLowerCase().startsWith(q) || s.nameTc.toLowerCase().startsWith(q) || s.unit.toLowerCase() === q;
-        matches.push({ kind: 'shop', data: s, score: starts ? 3 : 1 });
+        const starts = s.nameEn.toLowerCase().startsWith(q) || s.unit.toLowerCase() === q;
+        hits.push({ kind: 'shop', data: s, score: starts ? 3 : 1 });
       }
     }
-    matches.sort((a, b) => b.score - a.score);
-    const top = matches.slice(0, 18);
+    hits.sort((a, b) => b.score - a.score);
 
     searchDrop.innerHTML = '';
-    if (!top.length) {
-      const empty = document.createElement('div');
-      empty.className = 'search-item';
-      empty.textContent = lang === 'tc' ? '找不到相關商舖或餐廳' : 'No matching shop or restaurant found';
-      searchDrop.appendChild(empty);
-    } else {
-      for (const m of top) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'search-item';
-        const isShop = m.kind === 'shop';
-        const dotColor = isShop ? CATEGORY_COLORS[m.data.categoryGroup] || '#0b7a82' : '#8c1d40';
-        const title = lang === 'tc' ? m.data.nameTc : m.data.nameEn;
-        const sub = lang === 'tc' ? m.data.nameEn : m.data.nameTc;
-        const unit = isShop ? `${m.data.floor} · ${m.data.unit}` : m.data.floor;
-        btn.innerHTML = `
-          <span class="search-item-main">
-            <span class="cat-dot" style="background:${dotColor}"></span>
-            <span class="search-item-names">
-              <span class="search-item-title"></span>
-              <span class="search-item-sub"></span>
-            </span>
-          </span>
-          <span class="search-item-unit"></span>
-        `;
-        btn.querySelector('.search-item-title').textContent = title;
-        btn.querySelector('.search-item-sub').textContent = sub;
-        btn.querySelector('.search-item-unit').textContent = unit;
-        btn.addEventListener('click', () => {
+    for (const item of hits.slice(0, 16)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'drop-item';
+      if (item.kind === 'lm') {
+        const lm = item.data;
+        b.innerHTML = `<span>${lang === 'tc' ? lm.nameTc : lm.nameEn}</span><span class="drop-unit">${lm.floor}</span>`;
+        b.addEventListener('click', () => {
           searchDrop.classList.add('hidden');
-          if (isShop) openShopDetail(m.data);
-          else openLandmarkDetail(m.data);
+          scene.teleportTo(lm.floor, lm.x, lm.z, lm.yaw);
         });
-        searchDrop.appendChild(btn);
+      } else {
+        const s = item.data;
+        const t = lang === 'tc' ? s.nameTc : s.nameEn;
+        const sub = lang === 'tc' ? s.nameEn : s.nameTc;
+        b.innerHTML = `<span><span>${t}</span><span class="drop-sub">${sub}</span></span><span class="drop-unit">${s.floor} · ${s.unit}</span>`;
+        b.addEventListener('click', () => {
+          searchDrop.classList.add('hidden');
+          const bay = bayById.get(s.id);
+          if (bay) openShopSheet(bay, true);
+        });
       }
+      searchDrop.appendChild(b);
+    }
+    if (!hits.length) {
+      const empty = document.createElement('div');
+      empty.className = 'drop-item';
+      empty.textContent = lang === 'tc' ? '找不到相關商舖' : 'No matching shop found';
+      searchDrop.appendChild(empty);
     }
     searchDrop.classList.remove('hidden');
   }
 
-  searchInput.addEventListener('input', (e) => renderSearchDropdown(e.target.value));
+  searchInput.addEventListener('input', (e) => renderSearch(e.target.value));
   searchInput.addEventListener('focus', () => {
-    if (searchInput.value.trim()) renderSearchDropdown(searchInput.value);
+    if (searchInput.value.trim()) renderSearch(searchInput.value);
   });
   searchClear.addEventListener('click', () => {
     searchInput.value = '';
-    renderSearchDropdown('');
+    renderSearch('');
     searchInput.focus();
   });
+
   document.addEventListener('click', (e) => {
-    if (!document.getElementById('search-wrap').contains(e.target)) {
-      searchDrop.classList.add('hidden');
-    }
+    if (!document.getElementById('search-wrap').contains(e.target)) searchDrop.classList.add('hidden');
+    if (!zoneBtn.contains(e.target) && !zoneDrop.contains(e.target)) zoneDrop.classList.add('hidden');
   });
 
-  // Shop / Landmark Detail Sheet
-  const detailSheet = document.getElementById('detail-sheet');
-  const detailPhoto = document.getElementById('detail-photo');
-  const detailFallback = document.getElementById('detail-photo-fallback');
+  // Right-Edge Floor Rail
+  document.getElementById('floor-rail').addEventListener('click', (e) => {
+    const btn = e.target.closest('.floor-btn');
+    if (!btn) return;
+    scene.jumpToFloor(btn.dataset.floor);
+  });
 
-  function openShopDetail(shop, focusCamera = true) {
-    selectedTarget = { kind: 'shop', data: shop };
-    detailSheet.classList.remove('hidden');
+  // Virtual Thumb Joystick (Multi-Touch Safe)
+  const joyEl = document.getElementById('joystick');
+  const knobEl = document.getElementById('joy-knob');
+  let joyPid = null;
+  const maxR = 32;
 
-    document.getElementById('detail-floor-unit').textContent = `${shop.floor} · ${lang === 'tc' ? '舖號 ' : 'Unit '}${shop.unit}`;
-    const catList = lang === 'tc' ? shop.categoriesTc : shop.categoriesEn;
-    const rawCat = catList[0] || shop.categoryGroup;
-    document.getElementById('detail-category').textContent = rawCat.replace(/\s*\(\d+\)\s*$/, '').trim();
-    document.getElementById('detail-title').textContent = lang === 'tc' ? shop.nameTc : shop.nameEn;
-    document.getElementById('detail-subtitle').textContent = lang === 'tc' ? shop.nameEn : shop.nameTc;
-
-    const hoursRow = document.getElementById('fact-hours-row');
-    if (shop.time) {
-      hoursRow.classList.remove('hidden');
-      document.getElementById('detail-hours').textContent = shop.time;
-    } else {
-      hoursRow.classList.add('hidden');
+  function updateJoy(clientX, clientY) {
+    const rect = joyEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const d = Math.hypot(dx, dy);
+    if (d > maxR) {
+      dx = (dx / d) * maxR;
+      dy = (dy / d) * maxR;
     }
+    knobEl.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    scene.setJoystick(dx / maxR, dy / maxR);
+    document.getElementById('walk-hint').style.opacity = '0';
+  }
 
-    const telRow = document.getElementById('fact-tel-row');
-    const telEl = document.getElementById('detail-tel');
-    if (shop.tel) {
-      telRow.classList.remove('hidden');
-      telEl.textContent = shop.tel;
-      telEl.href = `tel:${shop.tel.replace(/\s+/g, '')}`;
-    } else {
-      telRow.classList.add('hidden');
-    }
+  joyEl.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    joyPid = e.pointerId;
+    joyEl.setPointerCapture(e.pointerId);
+    updateJoy(e.clientX, e.clientY);
+  });
+  joyEl.addEventListener('pointermove', (e) => {
+    if (e.pointerId === joyPid) updateJoy(e.clientX, e.clientY);
+  });
+  for (const ev of ['pointerup', 'pointercancel']) {
+    joyEl.addEventListener(ev, (e) => {
+      if (e.pointerId === joyPid) {
+        joyPid = null;
+        knobEl.style.transform = 'translate(-50%, -50%)';
+        scene.setJoystick(0, 0);
+      }
+    });
+  }
 
-    const perks = [];
-    if (shop.petFriendly) perks.push(lang === 'tc' ? '歡迎寵物' : 'Pet Friendly');
-    if (shop.mtrPoints) perks.push(lang === 'tc' ? 'MTR 分' : 'MTR Points');
-    const perksRow = document.getElementById('fact-perks-row');
-    if (perks.length) {
-      perksRow.classList.remove('hidden');
-      document.getElementById('detail-perks').textContent = perks.join(' · ');
-    } else {
-      perksRow.classList.add('hidden');
-    }
+  // Bottom Mode Dock: Auto walk | Explore
+  const tabAuto = document.getElementById('btn-autowalk-tab');
+  const tabExplore = document.getElementById('btn-explore-tab');
 
-    // Storefront photo: show clean badge until remote image finishes decoding
-    document.getElementById('detail-fallback-unit').textContent = `${shop.floor} · ${shop.unit}`;
-    detailPhoto.classList.add('hidden');
-    detailFallback.classList.remove('hidden');
-    if (shop.photoUrl) {
-      detailPhoto.loading = 'eager';
-      detailPhoto.onload = () => {
-        if (detailPhoto.naturalWidth > 0) {
-          detailFallback.classList.add('hidden');
-          detailPhoto.classList.remove('hidden');
+  tabAuto.addEventListener('click', () => {
+    tabAuto.classList.add('active');
+    tabExplore.classList.remove('active');
+    scene.setMode('walk');
+    if (scene.routeData) scene.startAutoWalk(selectedBay);
+  });
+  tabExplore.addEventListener('click', () => {
+    tabExplore.classList.add('active');
+    tabAuto.classList.remove('active');
+    scene.setMode('explore');
+  });
+
+  // Shop Detail Sheet
+  const shopSheet = document.getElementById('shop-sheet');
+  const sheetPhoto = document.getElementById('sheet-photo');
+  const sheetFallback = document.getElementById('sheet-fallback');
+
+  function openShopSheet(bay, focusCamera = true) {
+    selectedBay = bay;
+    const s = shopById.get(bay.id);
+    if (!s) return;
+    shopSheet.classList.remove('hidden');
+
+    document.getElementById('sheet-unit').textContent = `${s.floor} · ${s.unit}`;
+    const catList = lang === 'tc' ? s.categoriesTc : s.categoriesEn;
+    document.getElementById('sheet-cat').textContent = (catList[0] || s.categoryGroup).replace(/\s*\(\s*\d+\s*\)\s*$/, '');
+    document.getElementById('sheet-title').textContent = lang === 'tc' ? s.nameTc : s.nameEn;
+    document.getElementById('sheet-sub').textContent = lang === 'tc' ? s.nameEn : s.nameTc;
+
+    document.getElementById('sheet-hours-row').classList.toggle('hidden', !s.time);
+    document.getElementById('sheet-hours').textContent = s.time || '';
+    document.getElementById('sheet-tel-row').classList.toggle('hidden', !s.tel);
+    const telEl = document.getElementById('sheet-tel');
+    telEl.textContent = s.tel || '';
+    telEl.href = `tel:${(s.tel || '').replace(/\s+/g, '')}`;
+
+    // Instant zero-latency storefront preview from local WebP atlas, then upgrade to full-res HD photo
+    document.getElementById('sheet-fallback-unit').textContent = `${s.floor} · ${s.unit}`;
+    sheetPhoto.classList.add('hidden');
+    sheetFallback.classList.remove('hidden');
+
+    const atlasImg = new Image();
+    atlasImg.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 186;
+      c.getContext('2d').drawImage(atlasImg, s.atlasCol * 256, s.atlasRow * 186, 256, 186, 0, 0, 256, 186);
+      if (sheetPhoto.classList.contains('hidden')) {
+        sheetPhoto.src = c.toDataURL('image/webp', 0.9);
+        sheetFallback.classList.add('hidden');
+        sheetPhoto.classList.remove('hidden');
+      }
+    };
+    atlasImg.src = `textures/shopfronts_${s.atlasIndex}.webp`;
+
+    if (s.photoUrl) {
+      const hd = new Image();
+      hd.referrerPolicy = 'no-referrer';
+      hd.onload = () => {
+        if (hd.naturalWidth > 0 && selectedBay?.id === bay.id) {
+          sheetPhoto.src = s.photoUrl;
+          sheetFallback.classList.add('hidden');
+          sheetPhoto.classList.remove('hidden');
         }
       };
-      detailPhoto.onerror = () => {
-        detailPhoto.classList.add('hidden');
-        detailFallback.classList.remove('hidden');
-      };
-      detailPhoto.src = shop.photoUrl;
-      detailPhoto.alt = shop.nameEn;
+      hd.src = s.photoUrl;
     }
 
-    if (focusCamera) {
-      if (scene.floorMode !== 'ALL' && scene.floorMode !== 'EXPLODE' && scene.floorMode !== shop.floor) {
-        setActiveFloorButton(shop.floor);
-      }
-      scene.highlightShop(shop);
-    }
+    if (focusCamera) scene.focusBay(bay);
   }
 
-  function openLandmarkDetail(lm, focusCamera = true) {
-    selectedTarget = { kind: 'landmark', data: lm };
-    detailSheet.classList.remove('hidden');
-    document.getElementById('detail-floor-unit').textContent = lm.floor;
-    document.getElementById('detail-category').textContent = lm.kind.toUpperCase();
-    document.getElementById('detail-title').textContent = lang === 'tc' ? lm.nameTc : lm.nameEn;
-    document.getElementById('detail-subtitle').textContent = lang === 'tc' ? lm.nameEn : lm.nameTc;
-    document.getElementById('fact-hours-row').classList.add('hidden');
-    document.getElementById('fact-tel-row').classList.add('hidden');
-    document.getElementById('fact-perks-row').classList.add('hidden');
-
-    detailFallback.classList.add('hidden');
-    detailPhoto.classList.remove('hidden');
-    detailPhoto.src = lm.floor === 'L2' || lm.kind === 'atrium' ? 'photos/mall_atrium.webp' : 'photos/mall_banner.webp';
-    detailPhoto.alt = lm.nameEn;
-
-    if (focusCamera) {
-      scene.highlightShop(null);
-      scene.focusPoint(lm.floor, lm.wx, lm.wz);
-    }
-  }
-
-  document.getElementById('detail-close').addEventListener('click', () => {
-    detailSheet.classList.add('hidden');
-    scene.highlightShop(null);
-    selectedTarget = null;
+  document.getElementById('sheet-close').addEventListener('click', () => {
+    shopSheet.classList.add('hidden');
+    selectedBay = null;
   });
 
-  document.getElementById('btn-navigate-here').addEventListener('click', () => {
-    if (!selectedTarget) return;
-    const d = selectedTarget.data;
-    activeDestination = {
-      floor: d.floor,
-      wx: d.wx,
-      wz: d.wz,
-      navCell: d.navCell,
-      nameEn: selectedTarget.kind === 'shop' ? `${d.nameEn} (${d.unit})` : d.nameEn,
-      nameTc: selectedTarget.kind === 'shop' ? `${d.nameTc} (${d.unit})` : d.nameTc,
-    };
-    computeAndShowRoute(activeDestination);
-    if (window.innerWidth <= 780) {
-      detailSheet.classList.add('hidden');
-    }
-  });
-
-  document.getElementById('btn-set-origin').addEventListener('click', () => {
-    if (!selectedTarget) return;
-    const d = selectedTarget.data;
-    setOrigin({
-      floor: d.floor,
-      wx: d.wx,
-      wz: d.wz,
-      navCell: d.navCell,
-      nameEn: selectedTarget.kind === 'shop' ? `${d.nameEn} (${d.unit})` : d.nameEn,
-      nameTc: selectedTarget.kind === 'shop' ? `${d.nameTc} (${d.unit})` : d.nameTc,
-    });
-  });
-
-  // Route Computation & Display
-  const routePanel = document.getElementById('route-panel');
-  const routeStepsList = document.getElementById('route-steps-list');
-  const chkAccessible = document.getElementById('chk-accessible');
+  // Routing
+  const routeBanner = document.getElementById('route-banner');
+  const routeSteps = document.getElementById('route-steps');
+  const chkAcc = document.getElementById('chk-accessible');
 
   function computeAndShowRoute(dest) {
-    if (!currentOrigin || !dest) return;
-    const result = wayfinder.findRoute(currentOrigin, dest, {
-      accessibleOnly: chkAccessible.checked,
-    });
-    if (!result) return;
+    activeDest = dest;
+    const start = {
+      floor: scene.walk.floor,
+      x: scene.walk.x,
+      z: scene.walk.z,
+      nameEn: `${scene.walk.floor} Current Spot`,
+      nameTc: `${scene.walk.floor} 目前位置`,
+    };
+    const res = wayfinder.findRoute(start, dest, { accessibleOnly: chkAcc.checked });
+    if (!res) return;
 
-    scene.setRouteVisual(result.segments, result.connectorsUsed);
-    if (!scene.walkMode) {
-      if (currentOrigin.floor === dest.floor) {
-        setActiveFloorButton(dest.floor);
-      } else {
-        setActiveFloorButton('EXPLODE');
-      }
-    } else if (result.segments[0]?.points?.length >= 2) {
-      // Orient eye-level walker smoothly along the start of the glowing route
-      const p0 = result.segments[0].points[0];
-      const p1 = result.segments[0].points[1];
-      scene.walkState.yaw = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]);
-      scene.walkState.pitch = -0.06;
-      scene._syncWalkCamera();
-    }
+    scene.setRouteVisual(res);
+    minimap.setRoute(res);
 
-    const fromName = lang === 'tc' ? currentOrigin.nameTc : currentOrigin.nameEn;
-    const toName = lang === 'tc' ? dest.nameTc : dest.nameEn;
-    document.getElementById('route-endpoints').textContent = `${fromName} → ${toName}`;
-
-    const viaText = result.connectorsUsed.length
-      ? (lang === 'tc'
-          ? `經 ${result.connectorsUsed[0].connector.nameTc}`
-          : `via ${result.connectorsUsed[0].connector.nameEn}`)
-      : (lang === 'tc' ? '同層直達' : 'Same floor');
-
+    document.getElementById('route-title').textContent =
+      `${lang === 'tc' ? start.nameTc : start.nameEn} → ${lang === 'tc' ? dest.nameTc : dest.nameEn}`;
     document.getElementById('route-meta').textContent =
-      lang === 'tc'
-        ? `約 ${result.meters} 米 · 約 ${result.walkMinutes} 分鐘 · ${viaText}`
-        : `~${result.meters} m · ~${result.walkMinutes} min · ${viaText}`;
+      lang === 'tc' ? `約 ${res.meters} 米 · 約 ${res.walkMinutes} 分鐘` : `~${res.meters} m · ~${res.walkMinutes} min`;
 
-    routeStepsList.innerHTML = '';
-    const stepsArr = lang === 'tc' ? result.steps.tc : result.steps.en;
-    for (const st of stepsArr) {
+    routeSteps.innerHTML = '';
+    for (const line of lang === 'tc' ? res.steps.tc : res.steps.en) {
       const li = document.createElement('li');
-      li.textContent = st;
-      routeStepsList.appendChild(li);
+      li.textContent = line;
+      routeSteps.appendChild(li);
     }
-
-    routePanel.classList.remove('hidden');
-    document.getElementById('btn-auto-walk').classList.remove('hidden');
+    routeBanner.classList.remove('hidden');
   }
 
-  chkAccessible.addEventListener('change', () => {
-    if (activeDestination) computeAndShowRoute(activeDestination);
+  document.getElementById('btn-route-shop').addEventListener('click', () => {
+    if (!selectedBay) return;
+    const s = shopById.get(selectedBay.id);
+    const [tx, tz] = selectedBay.walkTarget;
+    computeAndShowRoute({
+      floor: selectedBay.floor,
+      x: tx,
+      z: tz,
+      nameEn: `${s.nameEn} (${s.unit})`,
+      nameTc: `${s.nameTc} (${s.unit})`,
+      bay: selectedBay,
+    });
+    shopSheet.classList.add('hidden');
+    scene.startAutoWalk(selectedBay);
   });
 
-  document.getElementById('btn-preview-walk').addEventListener('click', () => {
-    if (scene.floorMode !== 'ALL' && scene.floorMode !== 'EXPLODE') {
-      setActiveFloorButton('ALL');
-    }
-    scene.startFlythrough();
+  document.getElementById('btn-set-here').addEventListener('click', () => {
+    if (!selectedBay) return;
+    scene.focusBay(selectedBay);
+    shopSheet.classList.add('hidden');
   });
 
+  document.getElementById('btn-start-autowalk').addEventListener('click', () => {
+    tabAuto.click();
+    scene.startAutoWalk(activeDest?.bay || null);
+  });
   document.getElementById('btn-toggle-steps').addEventListener('click', () => {
-    routeStepsList.classList.toggle('hidden');
+    routeSteps.classList.toggle('hidden');
   });
-
+  chkAcc.addEventListener('change', () => {
+    if (activeDest) computeAndShowRoute(activeDest);
+  });
   document.getElementById('route-close').addEventListener('click', () => {
-    activeDestination = null;
-    scene.setRouteVisual([], []);
-    routePanel.classList.add('hidden');
-    document.getElementById('btn-auto-walk').classList.add('hidden');
+    activeDest = null;
+    scene.setRouteVisual(null);
+    minimap.setRoute(null);
+    routeBanner.classList.add('hidden');
   });
 
-  // Walk Inside First-Person Eye-Level Mode
-  const walkDock = document.getElementById('walk-dock');
-  const leftRail = document.querySelector('.left-rail');
-  const btnWalkInside = document.getElementById('btn-walk-inside');
-
-  function toggleWalkMode(enabled) {
-    scene.setWalkMode(enabled);
-    walkDock.classList.toggle('hidden', !enabled);
-    leftRail.classList.toggle('hidden', enabled);
-    btnWalkInside.classList.toggle('hidden', enabled);
-    if (enabled && window.innerWidth <= 780) {
-      detailSheet.classList.add('hidden');
-    }
-  }
-
-  btnWalkInside.addEventListener('click', () => toggleWalkMode(true));
-  document.getElementById('btn-walk-exit').addEventListener('click', () => toggleWalkMode(false));
-
-  const btnFwd = document.getElementById('btn-walk-fwd');
-  btnFwd.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    scene.setWalkMoveInput(1, 0);
+  // Mini Floor Map -> Full Official Blueprint Modal
+  const fmModal = document.getElementById('floormap-modal');
+  const bpImg = document.getElementById('bp-img');
+  document.getElementById('btn-floor-map').addEventListener('click', () => {
+    setBpFloor(scene.walk.floor);
+    fmModal.classList.remove('hidden');
   });
-  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) {
-    btnFwd.addEventListener(ev, () => scene.setWalkMoveInput(0, 0));
-  }
-  btnFwd.addEventListener('click', () => scene.walkStep(1.2));
+  document.getElementById('floormap-close').addEventListener('click', () => fmModal.classList.add('hidden'));
 
-  document.getElementById('btn-walk-left').addEventListener('click', () => scene.turnBy(28));
-  document.getElementById('btn-walk-right').addEventListener('click', () => scene.turnBy(-28));
-  document.getElementById('btn-auto-walk').addEventListener('click', () => scene.startAutoWalk());
-
-  // Floor, Display Style, Category & Camera Controls
-  function setActiveFloorButton(floorCode) {
-    document.querySelectorAll('#floor-selector .seg-btn').forEach((b) => {
-      b.classList.toggle('active', b.dataset.floor === floorCode);
+  function setBpFloor(fl) {
+    bpImg.src = `maps/${fl}.webp`;
+    document.querySelectorAll('#bp-tabs .bp-tab').forEach((t) => {
+      t.classList.toggle('active', t.dataset.floor === fl);
     });
-    scene.setFloorMode(floorCode);
   }
-
-  document.getElementById('floor-selector').addEventListener('click', (e) => {
-    const btn = e.target.closest('.seg-btn');
-    if (!btn) return;
-    if (scene.walkMode) toggleWalkMode(false);
-    setActiveFloorButton(btn.dataset.floor);
+  document.getElementById('bp-tabs').addEventListener('click', (e) => {
+    const t = e.target.closest('.bp-tab');
+    if (t) setBpFloor(t.dataset.floor);
   });
 
-  document.getElementById('style-selector').addEventListener('click', (e) => {
-    const btn = e.target.closest('.seg-btn');
-    if (!btn) return;
-    document.querySelectorAll('#style-selector .seg-btn').forEach((b) => {
-      b.classList.toggle('active', b === btn);
-    });
-    scene.setDisplayStyle(btn.dataset.style);
-  });
+  // Locate Me Modal
+  const locModal = document.getElementById('locate-modal');
+  const locStatus = document.getElementById('locate-status');
 
-  document.getElementById('category-select').addEventListener('change', (e) => {
-    scene.setCategoryFilter(e.target.value);
-  });
-
-  document.querySelector('.camera-strip').addEventListener('click', (e) => {
-    const btn = e.target.closest('.cam-btn');
-    if (!btn) return;
-    document.querySelectorAll('.cam-btn').forEach((b) => b.classList.toggle('active', b === btn));
-    scene.setCameraPreset(btn.dataset.cam);
-  });
-
-  document.getElementById('btn-lang').addEventListener('click', () => {
-    applyLanguage(lang === 'en' ? 'tc' : 'en');
-  });
-
-  // "Where Am I?" Modal & Locator Tools
-  const locatorModal = document.getElementById('locator-modal');
-  const locatorStatus = document.getElementById('locator-status');
-
-  function renderQuickHubs() {
-    const grid = document.getElementById('hub-grid');
+  function renderLocateHubs() {
+    const grid = document.getElementById('locate-hubs');
     grid.innerHTML = '';
-    for (const id of QUICK_HUB_IDS) {
-      const lm = geomRes.landmarks.find((l) => l.id === id);
-      if (!lm) continue;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'hub-btn';
-      btn.textContent = lang === 'tc' ? lm.nameTc : lm.nameEn;
-      btn.addEventListener('click', () => {
-        setOrigin({
-          floor: lm.floor,
-          wx: lm.wx,
-          wz: lm.wz,
-          navCell: lm.navCell,
-          nameEn: lm.nameEn,
-          nameTc: lm.nameTc,
-        });
-        locatorModal.classList.add('hidden');
-        scene.focusPoint(lm.floor, lm.wx, lm.wz);
+    for (const lm of layout.landmarks) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hub-btn';
+      b.textContent = `${lang === 'tc' ? lm.nameTc : lm.nameEn} (${lm.floor})`;
+      b.addEventListener('click', () => {
+        locModal.classList.add('hidden');
+        scene.teleportTo(lm.floor, lm.x, lm.z, lm.yaw);
       });
-      grid.appendChild(btn);
+      grid.appendChild(b);
     }
   }
-  renderQuickHubs();
+  renderLocateHubs();
 
-  document.getElementById('btn-where-am-i').addEventListener('click', () => {
-    locatorModal.classList.remove('hidden');
-  });
-  document.getElementById('you-are-pill').addEventListener('click', () => {
-    locatorModal.classList.remove('hidden');
-  });
-  document.getElementById('locator-close').addEventListener('click', () => {
-    locatorModal.classList.add('hidden');
-  });
+  document.getElementById('btn-locate').addEventListener('click', () => locModal.classList.remove('hidden'));
+  document.getElementById('locate-close').addEventListener('click', () => locModal.classList.add('hidden'));
 
-  document.getElementById('locator-shop-search').addEventListener('input', (e) => {
+  document.getElementById('locate-shop-input').addEventListener('input', (e) => {
     const q = e.target.value.trim().toLowerCase();
-    const box = document.getElementById('locator-shop-results');
+    const box = document.getElementById('locate-shop-results');
     box.innerHTML = '';
     if (!q) return;
-    const hits = shopsRes.shops
-      .filter((s) => `${s.nameEn} ${s.nameTc} ${s.unit}`.toLowerCase().includes(q))
-      .slice(0, 8);
+    const hits = shopsDoc.shops.filter((s) => `${s.nameEn} ${s.nameTc} ${s.unit}`.toLowerCase().includes(q)).slice(0, 6);
     for (const s of hits) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'hub-btn';
       b.textContent = `${s.floor} · ${s.unit} · ${lang === 'tc' ? s.nameTc : s.nameEn}`;
       b.addEventListener('click', () => {
-        setOrigin({
-          floor: s.floor,
-          wx: s.wx,
-          wz: s.wz,
-          navCell: s.navCell,
-          nameEn: `${s.nameEn} (${s.unit})`,
-          nameTc: `${s.nameTc} (${s.unit})`,
-        });
-        locatorModal.classList.add('hidden');
-        scene.focusPoint(s.floor, s.wx, s.wz);
+        locModal.classList.add('hidden');
+        const bay = bayById.get(s.id);
+        if (bay) scene.focusBay(bay);
       });
       box.appendChild(b);
     }
   });
 
-  document.getElementById('btn-tap-map').addEventListener('click', () => {
-    locatorModal.classList.add('hidden');
-    if (scene.floorMode === 'ALL' || scene.floorMode === 'EXPLODE') {
-      setActiveFloorButton('L2');
-    }
-    scene.setPinMode(true);
-    document.getElementById('pin-mode-banner').classList.remove('hidden');
-  });
-
-  document.getElementById('btn-cancel-pin').addEventListener('click', () => {
-    scene.setPinMode(false);
-    document.getElementById('pin-mode-banner').classList.add('hidden');
-  });
-
-  // Compass Heading (with iOS Safari DeviceOrientationEvent permission)
   document.getElementById('btn-compass').addEventListener('click', async () => {
-    locatorStatus.classList.remove('hidden');
+    locStatus.classList.remove('hidden');
     try {
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         const perm = await DeviceOrientationEvent.requestPermission();
         if (perm !== 'granted') {
-          locatorStatus.textContent = lang === 'tc' ? '未授權使用指南針感應器。' : 'Compass permission was denied.';
+          locStatus.textContent = lang === 'tc' ? '未授權使用指南針。' : 'Compass permission denied.';
           return;
         }
       }
-      const handler = (ev) => {
-        const heading = ev.webkitCompassHeading ?? (ev.alpha !== null ? (360 - ev.alpha) % 360 : null);
-        if (heading !== null) scene.setCompassHeading(heading);
-      };
-      window.addEventListener('deviceorientation', handler, true);
-      locatorStatus.textContent =
-        lang === 'tc'
-          ? '指南針已啟用，藍色方向錐會隨你的手機朝向轉動。'
-          : 'Compass heading enabled. Your blue beacon now shows facing direction.';
-    } catch (err) {
-      locatorStatus.textContent =
-        lang === 'tc' ? '此裝置或瀏覽器不支援方向感應器。' : 'Compass orientation is unavailable on this device.';
+      window.addEventListener('deviceorientation', (ev) => {
+        const h = ev.webkitCompassHeading ?? (ev.alpha !== null ? (360 - ev.alpha) % 360 : null);
+        if (h !== null) {
+          scene.walk.yaw = (-h * Math.PI) / 180;
+          scene._syncWalkCamera();
+          minimap.setPose(scene.walk);
+        }
+      }, true);
+      locStatus.textContent = lang === 'tc' ? '指南針已啟用，視角會跟隨手機方向。' : 'Phone compass enabled.';
+    } catch {
+      locStatus.textContent = lang === 'tc' ? '此裝置不支援方向感應器。' : 'Compass unavailable on this device.';
     }
   });
 
-  // Honest GPS Proximity Check
-  document.getElementById('btn-gps-check').addEventListener('click', () => {
-    locatorStatus.classList.remove('hidden');
+  document.getElementById('btn-gps').addEventListener('click', () => {
+    locStatus.classList.remove('hidden');
     if (!navigator.geolocation) {
-      locatorStatus.textContent = lang === 'tc' ? '此瀏覽器不支援定位功能。' : 'Geolocation is not supported in this browser.';
+      locStatus.textContent = 'Geolocation unavailable.';
       return;
     }
-    locatorStatus.textContent = lang === 'tc' ? '正在檢查 GPS 距離...' : 'Checking GPS proximity to The Wai...';
+    locStatus.textContent = lang === 'tc' ? '檢查 GPS 距離中...' : 'Checking GPS proximity...';
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const dist = Math.round(
-          haversineMeters(pos.coords.latitude, pos.coords.longitude, TAI_WAI_COORDS.lat, TAI_WAI_COORDS.lng)
-        );
-        if (dist <= 260) {
-          locatorStatus.textContent =
-            lang === 'tc'
-              ? `GPS 顯示你正位於圍方商場範圍內（距中心約 ${dist} 米）。請點選上方樓層入口或身旁商舖確認你在 L2–L5 哪一層。`
-              : `GPS confirms you are inside/at The Wai (~${dist} m from mall center). Pick a quick entrance or nearby shop above to confirm your floor (L2-L5).`;
-        } else {
-          locatorStatus.textContent =
-            lang === 'tc'
-              ? `GPS 顯示你目前距離圍方約 ${(dist / 1000).toFixed(1)} 公里，你可以先使用此地圖預覽路線。`
-              : `GPS shows you are ~${(dist / 1000).toFixed(1)} km from The Wai. You can preview routes from Tai Wai Station Exit B.`;
-        }
+        const d = Math.round(haversineMeters(pos.coords.latitude, pos.coords.longitude, TAI_WAI_COORDS.lat, TAI_WAI_COORDS.lng));
+        locStatus.textContent = d <= 260
+          ? (lang === 'tc' ? `位於圍方範圍內（約 ${d} 米）。請確認你在 L2-L5 哪一層。` : `At The Wai (~${d} m). Confirm your floor L2-L5 above.`)
+          : (lang === 'tc' ? `距圍方約 ${(d / 1000).toFixed(1)} 公里，可先預覽商場路線。` : `~${(d / 1000).toFixed(1)} km from The Wai. Previewing indoors.`);
       },
       () => {
-        locatorStatus.textContent =
-          lang === 'tc'
-            ? '無法取得 GPS 定位權限，請直接選擇樓層入口或搜尋附近商舖。'
-            : 'GPS permission unavailable. Pick a quick entrance or nearby shop above.';
+        locStatus.textContent = lang === 'tc' ? '未能取得 GPS 權限，請直接選擇出口或商舖。' : 'GPS unavailable. Pick an entrance or shop above.';
       },
       { enableHighAccuracy: true, timeout: 8000 }
     );
   });
 
-  // Mall Photos Modal
-  const photosModal = document.getElementById('photos-modal');
-  document.getElementById('btn-photos').addEventListener('click', () => photosModal.classList.remove('hidden'));
-  document.getElementById('photos-close').addEventListener('click', () => photosModal.classList.add('hidden'));
+  // Guide Modal
+  const guideModal = document.getElementById('guide-modal');
+  document.getElementById('btn-help').addEventListener('click', () => guideModal.classList.remove('hidden'));
+  document.getElementById('guide-close').addEventListener('click', () => guideModal.classList.add('hidden'));
 
-  // Close modals on backdrop click
-  for (const m of [locatorModal, photosModal]) {
+  for (const m of [fmModal, locModal, guideModal]) {
     m.addEventListener('click', (e) => {
       if (e.target === m) m.classList.add('hidden');
     });
   }
 }
 
-init().catch((err) => {
-  console.error('Init failed:', err);
-});
+init().catch((err) => console.error('Init failed:', err));
