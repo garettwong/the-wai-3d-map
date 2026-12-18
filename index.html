@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>The Wai 圍方: 3D Interactive Mall Map & Wayfinding</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b7a82'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='34' font-family='sans-serif' font-weight='bold'%3E%E5%9C%8D%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene-canvas" aria-label="The Wai 3D Interactive Mall Map"></canvas>
+    <div id="labels-layer" aria-hidden="true"></div>
+
+    <!-- Top Floating Search & Utility Bar -->
+    <header class="top-bar">
+      <div class="brand-block">
+        <span class="brand-mark" aria-hidden="true">圍</span>
+        <div class="brand-text">
+          <h1 class="brand-title">The Wai 圍方</h1>
+          <p class="brand-sub" data-i18n="subtitle">Tai Wai Station · L2–L5 3D Map</p>
+        </div>
+      </div>
+
+      <div class="search-wrap" id="search-wrap">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Search 167 shops, unit # or food..."
+          aria-label="Search shops and restaurants"
+        />
+        <button id="search-clear" class="icon-btn hidden" type="button" aria-label="Clear search">&times;</button>
+        <div id="search-dropdown" class="search-dropdown hidden" role="listbox"></div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-where-am-i" class="btn-primary-pill" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+          </svg>
+          <span data-i18n="whereAmI">Where Am I?</span>
+        </button>
+        <button id="btn-photos" class="btn-surface-pill" type="button" data-i18n="mallPhotos">Mall Photos</button>
+        <button id="btn-lang" class="btn-surface-pill lang-toggle" type="button" aria-label="Switch language">繁體 / EN</button>
+      </div>
+    </header>
+
+    <!-- Left Controls Rail: Floors, View Mode, Categories, Camera -->
+    <aside class="left-rail" aria-label="Map controls">
+      <div class="control-group">
+        <div class="segmented" id="floor-selector" role="tablist" aria-label="Floor selection">
+          <button type="button" class="seg-btn active" data-floor="ALL" data-i18n="allFloors">All 3D</button>
+          <button type="button" class="seg-btn" data-floor="EXPLODE" data-i18n="explode">Spread</button>
+          <button type="button" class="seg-btn" data-floor="L5">L5</button>
+          <button type="button" class="seg-btn" data-floor="L4">L4</button>
+          <button type="button" class="seg-btn" data-floor="L3">L3</button>
+          <button type="button" class="seg-btn" data-floor="L2">L2</button>
+        </div>
+      </div>
+
+      <div class="control-group row-controls">
+        <div class="segmented compact" id="style-selector" role="group" aria-label="Display mode">
+          <button type="button" class="seg-btn active" data-style="3d" data-i18n="mode3d">3D Model</button>
+          <button type="button" class="seg-btn" data-style="blueprint" data-i18n="modeBlueprint">Blueprint</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <select id="category-select" class="select-control" aria-label="Filter category">
+          <option value="all" data-i18n="catAll">All 167 Shops &amp; Dining</option>
+          <option value="dining" data-i18n="catDining">Dining &amp; Cafes (40)</option>
+          <option value="fashion" data-i18n="catFashion">Fashion &amp; Jewellery</option>
+          <option value="beauty" data-i18n="catBeauty">Beauty &amp; Personal Care</option>
+          <option value="sports" data-i18n="catSports">Sports &amp; Outdoor</option>
+          <option value="lifestyle" data-i18n="catLifestyle">Lifestyle &amp; Gifts</option>
+          <option value="supermarket" data-i18n="catMarket">Supermarket &amp; Groceries</option>
+          <option value="entertainment" data-i18n="catEntertain">Cinema &amp; Bookstores</option>
+          <option value="tech" data-i18n="catTech">Electronics &amp; Telecom</option>
+          <option value="services" data-i18n="catServices">Clinics, Banks &amp; Services</option>
+          <option value="facilities" data-i18n="catFacilities">MTR Exits, Lifts &amp; Toilets</option>
+        </select>
+      </div>
+
+      <div class="control-group camera-strip" role="group" aria-label="Camera views">
+        <button type="button" class="cam-btn active" data-cam="iso" data-i18n="camIso">3D Iso</button>
+        <button type="button" class="cam-btn" data-cam="top" data-i18n="camTop">Top 2D</button>
+        <button type="button" class="cam-btn" data-cam="atrium" data-i18n="camAtrium">Atrium</button>
+      </div>
+
+      <div class="you-are-pill" id="you-are-pill">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <div class="you-are-copy">
+          <span class="you-are-label" data-i18n="currentLoc">You are at</span>
+          <strong id="you-are-name">Tai Wai Station Exit B (L2)</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Active Route Summary Bar & Step-by-Step Drawer -->
+    <section id="route-panel" class="route-panel hidden" aria-label="Active wayfinding route">
+      <div class="route-header">
+        <div class="route-summary">
+          <div class="route-endpoints" id="route-endpoints">Exit B (L2) → Market Place (L4)</div>
+          <div class="route-meta" id="route-meta">~65 m · ~2 min · via Escalator</div>
+        </div>
+        <button id="route-close" class="icon-btn" type="button" aria-label="Clear route">&times;</button>
+      </div>
+      <div class="route-actions">
+        <button id="btn-preview-walk" class="btn-primary-pill small" type="button" data-i18n="previewWalk">Preview 3D Walk</button>
+        <button id="btn-toggle-steps" class="btn-surface-pill small" type="button" data-i18n="stepsBtn">Steps</button>
+        <label class="lift-toggle">
+          <input type="checkbox" id="chk-accessible" />
+          <span data-i18n="liftOnly">Lift only</span>
+        </label>
+      </div>
+      <ol id="route-steps-list" class="route-steps hidden"></ol>
+    </section>
+
+    <!-- Right / Bottom Detail Sheet for Selected Shop or Landmark -->
+    <aside id="detail-sheet" class="detail-sheet hidden" aria-label="Location details">
+      <div class="sheet-drag-handle" id="sheet-handle" aria-hidden="true"></div>
+      <button id="detail-close" class="detail-close" type="button" aria-label="Close details">&times;</button>
+
+      <div class="detail-photo-wrap" id="detail-photo-wrap">
+        <img id="detail-photo" alt="" loading="lazy" referrerpolicy="no-referrer" />
+        <div id="detail-photo-fallback" class="detail-photo-fallback hidden">
+          <span id="detail-fallback-unit">L2</span>
+        </div>
+      </div>
+
+      <div class="detail-body">
+        <div class="detail-kicker-row">
+          <span id="detail-floor-unit" class="detail-unit">L2 · Unit 237</span>
+          <span id="detail-category" class="detail-cat">Lifestyle</span>
+        </div>
+        <h2 id="detail-title" class="detail-title">MUJI</h2>
+        <p id="detail-subtitle" class="detail-subtitle">無印良品</p>
+
+        <dl class="detail-facts" id="detail-facts">
+          <div class="fact-row" id="fact-hours-row">
+            <dt data-i18n="hoursLabel">Hours</dt>
+            <dd id="detail-hours">11:00 - 22:00</dd>
+          </div>
+          <div class="fact-row" id="fact-tel-row">
+            <dt data-i18n="phoneLabel">Phone</dt>
+            <dd><a id="detail-tel" href="#">3971 3138</a></dd>
+          </div>
+          <div class="fact-row hidden" id="fact-perks-row">
+            <dt data-i18n="notesLabel">Info</dt>
+            <dd id="detail-perks"></dd>
+          </div>
+        </dl>
+
+        <div class="detail-cta-row">
+          <button id="btn-navigate-here" class="btn-primary-block" type="button" data-i18n="navigateHere">Navigate Here</button>
+          <button id="btn-set-origin" class="btn-secondary-block" type="button" data-i18n="setAsStart">I Am Here</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Pin-Drop Instruction Banner -->
+    <div id="pin-mode-banner" class="pin-banner hidden">
+      <span data-i18n="pinBanner">Tap anywhere on the floor corridor to set your location</span>
+      <button id="btn-cancel-pin" type="button" class="btn-surface-pill small" data-i18n="cancel">Cancel</button>
+    </div>
+
+    <!-- Where Am I Modal -->
+    <div id="locator-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="locator-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="locator-title" data-i18n="locatorTitle">Set Your Location in The Wai</h2>
+          <button id="locator-close" class="icon-btn" type="button" aria-label="Close">&times;</button>
+        </div>
+        <p class="modal-desc" data-i18n="locatorDesc">Indoor GPS cannot separate mall floors, so pick an entrance or nearest shop to anchor your blue beacon.</p>
+
+        <div class="locator-section">
+          <h3 data-i18n="quickLandmarks">Quick Arrival Hubs</h3>
+          <div class="hub-grid" id="hub-grid"></div>
+        </div>
+
+        <div class="locator-section">
+          <h3 data-i18n="nearShopHeading">Or Search a Shop Right Next to You</h3>
+          <input id="locator-shop-search" type="search" placeholder="Type shop name or unit # (e.g. MUJI, 304)..." />
+          <div id="locator-shop-results" class="locator-results"></div>
+        </div>
+
+        <div class="locator-tools">
+          <button id="btn-tap-map" type="button" class="btn-surface-pill" data-i18n="tapMapBtn">Tap Map to Place Pin</button>
+          <button id="btn-compass" type="button" class="btn-surface-pill" data-i18n="compassBtn">Enable Compass</button>
+          <button id="btn-gps-check" type="button" class="btn-surface-pill" data-i18n="gpsBtn">Check GPS Proximity</button>
+        </div>
+        <p id="locator-status" class="locator-status hidden"></p>
+      </div>
+    </div>
+
+    <!-- Real Mall Photos Modal -->
+    <div id="photos-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="photos-title">
+      <div class="modal-card wide">
+        <div class="modal-head">
+          <h2 id="photos-title" data-i18n="mallPhotosTitle">The Wai Interior &amp; Exterior Reference</h2>
+          <button id="photos-close" class="icon-btn" type="button" aria-label="Close">&times;</button>
+        </div>
+        <p class="modal-desc" data-i18n="mallPhotosDesc">Real photography of The Wai (圍方) at Tai Wai Station to help orient yourself by the timber skylight atrium and podium.</p>
+        <div class="photo-gallery-grid">
+          <figure class="photo-card">
+            <img src="photos/mall_atrium.webp" alt="The Wai Central Atrium with timber ceiling and escalators" />
+            <figcaption data-i18n="captionAtrium">Central Atrium (L2-L5): Look up for the curved oak-slat skylight canopy above the main escalators.</figcaption>
+          </figure>
+          <figure class="photo-card">
+            <img src="photos/mall_banner.webp" alt="The Wai Shopping Mall exterior and green podium facade" />
+            <figcaption data-i18n="captionExterior">Che Kung Miu Road &amp; Tai Wai MTR Concourse: Direct indoor link via Exit B (L2), Exit C (L2), and Exit H (L3).</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+      <div class="loading-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <p data-i18n="loadingText">Building The Wai 3D Mall Blueprints &amp; 167 Shops...</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
