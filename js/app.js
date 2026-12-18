@@ -5,6 +5,10 @@ const I18N = {
   en: {
     subtitle: 'Tai Wai Station · L2-L5 3D Map',
     searchPlaceholder: 'Search 167 shops, unit # or food...',
+    walkInside: 'Walk Inside',
+    walkForward: 'Walk Forward',
+    autoWalk: 'Auto-Walk Route',
+    exitWalk: '3D Map',
     whereAmI: 'Where Am I?',
     mallPhotos: 'Mall Photos',
     allFloors: 'All 3D',
@@ -53,6 +57,10 @@ const I18N = {
   tc: {
     subtitle: '港鐵大圍站 · L2-L5 立體導航地圖',
     searchPlaceholder: '搜尋 167 間商舖、舖號或餐廳...',
+    walkInside: '走入商場',
+    walkForward: '向前行',
+    autoWalk: '自動導航帶路',
+    exitWalk: '返回立體圖',
     whereAmI: '我在哪裡？',
     mallPhotos: '商場實景',
     allFloors: '全層 3D',
@@ -131,7 +139,7 @@ async function init() {
 
   const wayfinder = new Wayfinder(navRes, shopsRes.shops);
 
-  const scene = new MallScene(canvas, labelsLayer, geomRes, shopsRes, {
+  const scene = new MallScene(canvas, labelsLayer, geomRes, shopsRes, wayfinder, {
     onSelectShop: (shop) => openShopDetail(shop),
     onSelectLandmark: (lm) => openLandmarkDetail(lm),
     onPinDropped: (fl, wx, wz) => {
@@ -421,10 +429,19 @@ async function init() {
     if (!result) return;
 
     scene.setRouteVisual(result.segments, result.connectorsUsed);
-    if (currentOrigin.floor === dest.floor) {
-      setActiveFloorButton(dest.floor);
-    } else {
-      setActiveFloorButton('EXPLODE');
+    if (!scene.walkMode) {
+      if (currentOrigin.floor === dest.floor) {
+        setActiveFloorButton(dest.floor);
+      } else {
+        setActiveFloorButton('EXPLODE');
+      }
+    } else if (result.segments[0]?.points?.length >= 2) {
+      // Orient eye-level walker smoothly along the start of the glowing route
+      const p0 = result.segments[0].points[0];
+      const p1 = result.segments[0].points[1];
+      scene.walkState.yaw = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]);
+      scene.walkState.pitch = -0.06;
+      scene._syncWalkCamera();
     }
 
     const fromName = lang === 'tc' ? currentOrigin.nameTc : currentOrigin.nameEn;
@@ -451,6 +468,7 @@ async function init() {
     }
 
     routePanel.classList.remove('hidden');
+    document.getElementById('btn-auto-walk').classList.remove('hidden');
   }
 
   chkAccessible.addEventListener('change', () => {
@@ -472,7 +490,40 @@ async function init() {
     activeDestination = null;
     scene.setRouteVisual([], []);
     routePanel.classList.add('hidden');
+    document.getElementById('btn-auto-walk').classList.add('hidden');
   });
+
+  // Walk Inside First-Person Eye-Level Mode
+  const walkDock = document.getElementById('walk-dock');
+  const leftRail = document.querySelector('.left-rail');
+  const btnWalkInside = document.getElementById('btn-walk-inside');
+
+  function toggleWalkMode(enabled) {
+    scene.setWalkMode(enabled);
+    walkDock.classList.toggle('hidden', !enabled);
+    leftRail.classList.toggle('hidden', enabled);
+    btnWalkInside.classList.toggle('hidden', enabled);
+    if (enabled && window.innerWidth <= 780) {
+      detailSheet.classList.add('hidden');
+    }
+  }
+
+  btnWalkInside.addEventListener('click', () => toggleWalkMode(true));
+  document.getElementById('btn-walk-exit').addEventListener('click', () => toggleWalkMode(false));
+
+  const btnFwd = document.getElementById('btn-walk-fwd');
+  btnFwd.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    scene.setWalkMoveInput(1, 0);
+  });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) {
+    btnFwd.addEventListener(ev, () => scene.setWalkMoveInput(0, 0));
+  }
+  btnFwd.addEventListener('click', () => scene.walkStep(1.2));
+
+  document.getElementById('btn-walk-left').addEventListener('click', () => scene.turnBy(28));
+  document.getElementById('btn-walk-right').addEventListener('click', () => scene.turnBy(-28));
+  document.getElementById('btn-auto-walk').addEventListener('click', () => scene.startAutoWalk());
 
   // Floor, Display Style, Category & Camera Controls
   function setActiveFloorButton(floorCode) {
@@ -485,6 +536,7 @@ async function init() {
   document.getElementById('floor-selector').addEventListener('click', (e) => {
     const btn = e.target.closest('.seg-btn');
     if (!btn) return;
+    if (scene.walkMode) toggleWalkMode(false);
     setActiveFloorButton(btn.dataset.floor);
   });
 

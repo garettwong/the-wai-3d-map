@@ -1,6 +1,6 @@
 :root {
   --bg-canvas: #f3efe8;
-  --surface: rgba(255, 253, 249, 0.92);
+  --surface: rgba(255, 253, 249, 0.97);
   --surface-solid: #fffdf9;
   --surface-muted: #f4efe6;
   --ink: #172026;
@@ -379,8 +379,6 @@ html, body {
 
 .control-group {
   background: var(--surface);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow);
@@ -408,7 +406,6 @@ html, body {
   font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .seg-btn:hover,
@@ -723,6 +720,56 @@ html, body {
   background: #eae2d5;
 }
 
+/* Walk Inside Eye-Level Controls Dock */
+.walk-dock {
+  position: fixed;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.walk-btn {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-solid);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.walk-btn.primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.walk-btn.accent {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: transparent;
+}
+
 /* Pin Mode Banner */
 .pin-banner {
   position: fixed;
@@ -947,18 +994,31 @@ html, body {
   }
 
   .top-actions {
-    gap: 6px;
+    gap: 5px;
+    flex-wrap: nowrap;
   }
 
   .btn-primary-pill,
   .btn-surface-pill {
-    height: 38px;
-    padding: 0 11px;
+    height: 36px;
+    padding: 0 10px;
     font-size: var(--text-sm);
   }
 
-  #btn-photos {
+  #btn-photos,
+  .brand-text {
     display: none;
+  }
+
+  .brand-block {
+    padding: 4px;
+  }
+
+  .walk-dock {
+    width: calc(100vw - 20px);
+    justify-content: center;
+    flex-wrap: wrap;
+    border-radius: 16px;
   }
 
   .search-wrap {

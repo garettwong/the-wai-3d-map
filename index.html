@@ -51,7 +51,14 @@
       </div>
 
       <div class="top-actions">
-        <button id="btn-where-am-i" class="btn-primary-pill" type="button">
+        <button id="btn-walk-inside" class="btn-primary-pill" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span data-i18n="walkInside">Walk Inside</span>
+        </button>
+        <button id="btn-where-am-i" class="btn-surface-pill" type="button">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
@@ -175,6 +182,15 @@
         </div>
       </div>
     </aside>
+
+    <!-- Walk Inside Eye-Level Touch Controls -->
+    <div id="walk-dock" class="walk-dock hidden" role="toolbar" aria-label="Walk inside controls">
+      <button id="btn-walk-left" type="button" class="walk-btn" aria-label="Turn left">↶</button>
+      <button id="btn-walk-fwd" type="button" class="walk-btn primary" data-i18n="walkForward">Walk Forward</button>
+      <button id="btn-walk-right" type="button" class="walk-btn" aria-label="Turn right">↷</button>
+      <button id="btn-auto-walk" type="button" class="walk-btn accent hidden" data-i18n="autoWalk">Auto-Walk Route</button>
+      <button id="btn-walk-exit" type="button" class="walk-btn" data-i18n="exitWalk">3D Map</button>
+    </div>
 
     <!-- Pin-Drop Instruction Banner -->
     <div id="pin-mode-banner" class="pin-banner hidden">

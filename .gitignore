@@ -1,4 +1,5 @@
 scripts/_cache/
+scripts/_photo_cache/
 data/shops_raw.json
 .DS_Store
 __pycache__/
